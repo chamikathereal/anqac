@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../src/generated/prisma-tenant"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("TENANT_BASE_URL")
+}
+
+enum BatchStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+enum EnrollmentTrack {
+  STANDARD          // Installment billing + Student ID Card
+  DIRECT_LATE_ENTRY // Mid-course certification only (Lump-sum billing, no ID Card)
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  DROPPED
+  COMPLETED
+}
+
+enum InvoiceType {
+  INSTALLMENT
+  LUMP_SUM
+}
+
+enum InvoiceStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+enum DocumentType {
+  CERTIFICATE
+  TRANSCRIPT
+  VERIFICATION_LETTER
+  STUDENT_ID_CARD
+}
+
+model Lecturer {
+  id             String    @id @default(uuid())
+  fullName       String
+  nic            String?
+  mobile         String
+  email          String
+  qualifications String?
+  isActive       Boolean   @default(true)
+  subjects       Subject[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@map("lecturers")
+}
+
+model Course {
+  id           String    @id @default(uuid())
+  code         String    @unique
+  name         String
+  durationText String    // e.g., "6 Months"
+  description  String?
+  isActive     Boolean   @default(true)
+  subjects     Subject[]
+  batches      Batch[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("courses")
+}
+
+model Subject {
+  id           String        @id @default(uuid())
+  courseId     String
+  code         String?
+  name         String
+  durationText String?
+  lecturerId   String?
+  sortOrder    Int           @default(0)
+  course       Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lecturer     Lecturer?     @relation(fields: [lecturerId], references: [id], onDelete: SetNull)
+  marks        StudentMark[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@map("subjects")
+}
+
+model Batch {
+  id                  String            @id @default(uuid())
+  courseId            String
+  name                String            // e.g., "2026 Jan Intake"
+  startDate           DateTime?
+  endDate             DateTime?
+  status              BatchStatus       @default(ACTIVE)
+  currency            String            @default("USD")
+  perStudentFee       Decimal           @db.Decimal(10, 2)
+  pricingSnapshotJson Json              // Locked installment schedule snapshot
+  gradingSnapshotJson Json              // Locked grading scale snapshot
+  course              Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrollments         BatchEnrollment[]
+  invoices            Invoice[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  @@map("batches")
+}
+
+model Student {
+  id          String            @id @default(uuid())
+  studentCode String            @unique // e.g., ANQAC-0001-2026-001
+  fullName    String
+  nic         String            @unique
+  dob         DateTime?
+  mobile      String?
+  email       String?
+  address     String?
+  photoUrl    String?           // Matched from structured ZIP import
+  idCardToken String?           @unique // Used for unique public Student ID Card link
+  enrollments BatchEnrollment[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@map("students")
+}
+
+model BatchEnrollment {
+  id              String           @id @default(uuid())
+  batchId         String
+  studentId       String
+  track           EnrollmentTrack  @default(STANDARD)
+  status          EnrollmentStatus @default(ACTIVE)
+  droppedAt       DateTime?
+  marksApproved   Boolean          @default(false)
+  marksApprovedAt DateTime?
+  batch           Batch            @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  student         Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  marks           StudentMark[]
+  invoices        Invoice[]
+  documents       IssuedDocument[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([batchId, studentId])
+  @@map("batch_enrollments")
+}
+
+model StudentMark {
+  id            String          @id @default(uuid())
+  enrollmentId  String
+  subjectId     String
+  attemptNumber Int             @default(1) // 1 = First attempt, 2+ = Repeat exam
+  mark          Int             // Strictly 1 - 100
+  gradeSnapshot String?         // Calculated & locked using batch grading snapshot
+  isPass        Boolean?
+  enrollment    BatchEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  subject       Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([enrollmentId, subjectId, attemptNumber])
+  @@map("student_marks")
+}
+
+model Invoice {
+  id                   String           @id @default(uuid())
+  invoiceNo            String           @unique
+  batchId              String?
+  enrollmentId         String?          // Populated for DIRECT_LATE_ENTRY lump-sum invoices
+  invoiceType          InvoiceType
+  installmentMonth     Int?
+  billedStudentCount   Int
+  unitAmount           Decimal          @db.Decimal(10, 2)
+  totalAmount          Decimal          @db.Decimal(10, 2)
+  currency             String           @default("USD")
+  status               InvoiceStatus    @default(UNPAID)
+  dueDate              DateTime?
+  billedStudentIdsJson Json             // Snapshot of ACTIVE student IDs billed in this invoice
+  batch                Batch?           @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  enrollment           BatchEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  payments             Payment[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@map("invoices")
+}
+
+model Payment {
+  id                String   @id @default(uuid())
+  invoiceId         String
+  amount            Decimal  @db.Decimal(10, 2)
+  paymentDate       DateTime @default(now())
+  bankReference     String?
+  slipUrl           String?
+  notes             String?
+  recordedByAdminId String
+  invoice           Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+
+  @@map("payments")
+}
+
+model IssuedDocument {
+  id            String          @id @default(uuid())
+  enrollmentId  String
+  documentType  DocumentType
+  certificateNo String          @unique
+  qrVerifyUrl   String
+  pdfUrl        String?
+  isRevoked     Boolean         @default(false)
+  issuedAt      DateTime        @default(now())
+  enrollment    BatchEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, documentType])
+  @@map("issued_documents")
+}
