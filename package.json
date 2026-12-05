@@ -1,0 +1,17 @@
+{
+  "name": "anqac-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w apps/anqac-web",
+    "dev:erp": "npm run dev -w apps/anqac-erp",
+    "dev:api": "npm run start:dev -w apps/anqac-api",
+    "prisma:gen:global": "npx prisma generate --schema=apps/anqac-api/prisma/global/schema.prisma",
+    "prisma:gen:tenant": "npx prisma generate --schema=apps/anqac-api/prisma/tenant/schema.prisma",
+    "prisma:gen:all": "npm run prisma:gen:global && npm run prisma:gen:tenant",
+    "build:all": "npm run build --workspaces --if-present"
+  }
+}
