@@ -2,33 +2,26 @@
 
 ## 1. Multi-Tenant Database Strategy (Schema-per-Tenant)
 Single PostgreSQL database (`anqac_db`) split into two layers:
-
-1. **Global Schema (`anqac_global`):**
-   - Managed by `apps/anqac-api/prisma/global/schema.prisma`.
-   - Tables: `admin_users`, `institute_requests`, `institutes`, `pricing_templates`, `pricing_installments`, `grading_scales`, `grading_rules`, `credential_lookups`.
-2. **Tenant Schemas (`inst_{slug}_0001`, `inst_{slug}_0002`, ...):**
-   - Managed by `apps/anqac-api/prisma/tenant/schema.prisma`.
-   - One isolated schema per registered institute.
-   - Tables: `lecturers`, `courses`, `subjects`, `batches`, `students`, `batch_enrollments`, `student_marks`, `invoices`, `payments`, `issued_documents`.
+- **Global Schema (`anqac_global`):** `prisma/global/schema.prisma` — `admin_users`, `institute_requests`, `institutes`, `pricing_templates`, `pricing_installments`, `grading_scales`, `grading_rules`, `credential_lookups`.
+- **Tenant Schemas (`inst_{slug}_0001`, ...):** `prisma/tenant/schema.prisma` — `lecturers`, `courses`, `subjects`, `batches`, `students`, `batch_enrollments`, `student_marks`, `invoices`, `payments`, `issued_documents`.
 
 ## 2. Dynamic Tenant Provisioning & Connection Pooling
-- **`GlobalPrismaService`:** Singleton PrismaClient connected to `DATABASE_URL` (`?schema=anqac_global`).
-- **`TenantPrismaService`:**
-  - Uses `lru-cache` (e.g., max 50 active clients) to cache `PrismaClient` instances per `schemaName` and disconnect evicted clients on dispose to prevent PostgreSQL connection exhaustion.
-  - Connection URL built dynamically: `${TENANT_BASE_URL}?schema=${schemaName}`.
+- **`GlobalPrismaService`:** Singleton `PrismaClient` for `DATABASE_URL` (`?schema=anqac_global`).
+- **`TenantPrismaService`:** Uses `lru-cache` (max 50 active clients) per `schemaName` with `${TENANT_BASE_URL}?schema=${schemaName}` and disconnects evicted clients on dispose.
 - **Auto-Provisioning Flow:**
-  - When an institute is created/approved:
-    1. Insert record into `anqac_global.institutes` to obtain `seqNumber`.
-    2. Generate `schemaName` (e.g., `inst_nimas_0001`).
-    3. Execute `CREATE SCHEMA IF NOT EXISTS "<schemaName>"`.
-    4. Push/apply tenant schema tables to the new schema.
+  1. Create record in `anqac_global.institutes` to obtain `seqNumber`.
+  2. Build `schemaName` (`inst_{slug}_{4-digit-seq}`).
+  3. Execute `CREATE SCHEMA IF NOT EXISTS "<schemaName>"` and apply tenant schema tables.
 
-## 3. Fast Public Verification (`credential_lookups`)
-- Public endpoints (`GET /public/verify/:code` and `GET /public/id-card/:token`) MUST NOT scan tenant schemas.
-- Every issued Certificate and Student ID Card registers a row in `anqac_global.credential_lookups` mapping `code` → `tenantSchema` + `studentId`/`enrollmentId`.
-- Public request looks up the `tenantSchema` in O(1), then fetches full details from that specific tenant schema.
+## 3. Global Storage Abstraction (`StorageModule`)
+- `@Global()` module exposing `StorageService` backed by a `StorageProvider` interface.
+- Default implementation: `CloudinaryStorageProvider` (swappable to S3/R2/Local by changing the bound provider).
+- Logical folders: `anqac/institutes/logos`, `anqac/students/photos`, `anqac/payments/slips`, `anqac/documents/pdfs`.
 
-## 4. Structured Bulk Import & Document Engines
-- **Excel Templates (`exceljs`):** Generated on-the-fly by API for Courses, Students, and Results.
-- **Structured ZIP Import (`adm-zip`):** Extracts uploaded ZIP containing `students.xlsx` + `/photos` folder. Matches image filenames (by NIC or Student Code) to student rows and saves photos to storage.
-- **Bulk ZIP Export (`adm-zip`):** Bundles all generated PDFs (Certificates, Transcripts, Verification Letters) for a batch into a single downloadable `.zip`.
+## 4. Fast Public Lookup (`credential_lookups`)
+- Public endpoints (`GET /public/verify/:code` and `GET /public/id-card/:token`) query `anqac_global.credential_lookups` in O(1) to resolve `tenantSchema`, then read details from that tenant schema.
+
+## 5. PDF Generation & Mail (SMTP)
+- **PDF Engine:** HTML-to-PDF via **Puppeteer** for Certificates, Transcripts, Verification Letters, Student ID Cards, and Invoices.
+- **Bulk ZIP (`adm-zip`):** Extracts structured ZIP imports (Student Excel + `/photos`) and bundles batch PDFs for bulk ZIP export.
+- **Mail (`nodemailer` / SMTP):** Sends admin alerts on new institute registration requests and confirmation notices on institute approval.

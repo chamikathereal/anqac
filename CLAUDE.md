@@ -8,22 +8,23 @@ Official corporate website & Centralized Multi-Tenant Accreditation Management S
 - `apps/anqac-api` — NestJS (ESM, Prisma 6.19.3, PostgreSQL) — Shared Backend API.
 - `packages/shared` — Shared TypeScript types & enums (`@anqac/shared`).
 
-## Critical Context & Documentation
-Before starting any task, read the relevant files in `.agent/`:
-- `.agent/RULES.md` — **Mandatory** technical rules, constraints, and out-of-scope items.
-- `.agent/ARCHITECTURE.md` — PostgreSQL Schema-per-Tenant design, dual Prisma setup, and lookup patterns.
-- `.agent/PHASES.md` — Complete Phase 1–6 requirements & checklists.
-- `.agent/PROGRESS.md` — Current project status and next immediate tasks.
+## Documentation & Specs
+Read the relevant docs before implementing any task:
+- `.agent/RULES.md` — **Mandatory** rules, constraints, and out-of-scope items.
+- `.agent/ARCHITECTURE.md` — Multi-tenant DB, storage abstraction, PDF engine, and SMTP architecture.
+- `.agent/PHASES.md` — Phase 1–6 roadmap and checklists.
+- `.agent/PROGRESS.md` — Current status and next immediate task.
+- `.agent/specs/` — Detailed micro-function specs per module (`01` to `06`). Always read the matching spec before coding a module.
 
 ## Quick Commands
 - Run API: `npm run dev:api` (Port 4000)
 - Run Web: `npm run dev:web` (Port 3000)
 - Run ERP: `npm run dev:erp` (Port 5173)
-- Generate Prisma Clients (run inside `apps/anqac-api`):
+- Generate Prisma Clients (inside `apps/anqac-api`):
   - `npx prisma generate --schema=prisma/global/schema.prisma`
   - `npx prisma generate --schema=prisma/tenant/schema.prisma`
 
 ## Session Workflow
-1. Check `.agent/PROGRESS.md` first to know the exact current state.
-2. Follow `.agent/RULES.md` strictly (especially Prisma 6 pinning & no portals).
-3. At the end of a completed task, update `.agent/PROGRESS.md`.
+1. Check `.agent/PROGRESS.md` and `.agent/RULES.md` first.
+2. Read the relevant `.agent/specs/0X-*.md` file so zero fields/validations are guessed.
+3. Update `.agent/PROGRESS.md` when completing a task.
