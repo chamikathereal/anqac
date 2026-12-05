@@ -16,3 +16,6 @@ out/
 *.log
 .DS_Store
 Thumbs.db
+
+#src/generated/
+apps/anqac-api/src/generated/
