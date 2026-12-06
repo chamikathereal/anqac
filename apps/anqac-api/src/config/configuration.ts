@@ -24,6 +24,11 @@ export const databaseConfig = registerAs('database', () => ({
   tenantClientCacheMax: int(process.env.TENANT_CLIENT_CACHE_MAX, 50),
 }));
 
+export const authConfig = registerAs('auth', () => ({
+  jwtSecret: process.env.JWT_SECRET as string,
+  jwtExpiresIn: str(process.env.JWT_EXPIRES_IN) ?? '8h',
+}));
+
 export const storageConfig = registerAs('storage', () => ({
   provider: (process.env.STORAGE_PROVIDER as StorageProviderName) ?? StorageProviderName.Cloudinary,
   cloudinary: {
@@ -45,7 +50,8 @@ export const mailConfig = registerAs('mail', () => ({
 
 export type AppConfig = ConfigType<typeof appConfig>;
 export type DatabaseConfig = ConfigType<typeof databaseConfig>;
+export type AuthConfig = ConfigType<typeof authConfig>;
 export type StorageConfig = ConfigType<typeof storageConfig>;
 export type MailConfig = ConfigType<typeof mailConfig>;
 
-export const configLoaders = [appConfig, databaseConfig, storageConfig, mailConfig];
+export const configLoaders = [appConfig, databaseConfig, authConfig, storageConfig, mailConfig];

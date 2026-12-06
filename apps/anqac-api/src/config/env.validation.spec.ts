@@ -3,6 +3,7 @@ import { validateEnv } from './env.validation.js';
 const base = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/anqac_db?schema=anqac_global',
   TENANT_BASE_URL: 'postgresql://u:p@localhost:5432/anqac_db',
+  JWT_SECRET: 'x'.repeat(32),
 };
 
 describe('validateEnv', () => {
@@ -35,6 +36,13 @@ describe('validateEnv', () => {
 
   it('treats empty strings as unset for optional vars', () => {
     expect(() => validateEnv({ ...base, ADMIN_ALERT_EMAIL: '', SMTP_HOST: '' })).not.toThrow();
+  });
+
+  it('requires a JWT_SECRET of at least 32 chars and defaults JWT_EXPIRES_IN', () => {
+    expect(validateEnv(base).JWT_EXPIRES_IN).toBe('8h');
+    expect(() => validateEnv({ ...base, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
+    const { JWT_SECRET: _omit, ...noSecret } = base;
+    expect(() => validateEnv(noSecret)).toThrow(/JWT_SECRET/);
   });
 
   it('rejects an unknown storage provider', () => {
