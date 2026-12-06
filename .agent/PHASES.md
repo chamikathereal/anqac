@@ -1,9 +1,9 @@
 # Implementation Roadmap (Phase 1 – Phase 6)
 
 ## Phase 1: Core Backend, Multi-Tenant Engine, Storage & Auth (`anqac-api`)
-- [ ] Configure `ConfigModule`, global `ValidationPipe`, and CORS in `anqac-api`.
-- [ ] Implement `GlobalPrismaService` and `TenantPrismaService` (`lru-cache` + dynamic schema provisioning).
-- [ ] Implement global `StorageModule` (`StorageProvider` interface + `CloudinaryStorageProvider`) and `MailModule` (SMTP).
+- [x] Configure `ConfigModule`, global `ValidationPipe`, and CORS in `anqac-api`.
+- [x] Implement `GlobalPrismaService` and `TenantPrismaService` (`lru-cache` + dynamic schema provisioning).
+- [x] Implement global `StorageModule` (`StorageProvider` interface + `CloudinaryStorageProvider`) and `MailModule` (SMTP).
 - [ ] Implement Admin Auth (JWT login, Guards, RBAC for `SUPER_ADMIN`, `ADMIN`, `STAFF`) + Super Admin seed script.
 - [ ] Build Global Settings CRUD APIs (Pricing Templates & Installments, Global Grading Scales & Rules).
 

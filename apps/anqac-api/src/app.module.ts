@@ -1,9 +1,25 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { configLoaders } from './config/configuration.js';
+import { validateEnv } from './config/env.validation.js';
+import { MailModule } from './mail/mail.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+import { StorageModule } from './storage/storage.module.js';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      validate: validateEnv,
+      load: configLoaders,
+    }),
+    PrismaModule,
+    StorageModule,
+    MailModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

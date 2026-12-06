@@ -14,5 +14,19 @@
 - [x] `anqac-erp` dashboard shell: shadcn dashboard-01 wired into `App.tsx` (sidebar, spec 02 KPI cards, activity chart, institute registration requests table) using sample data from `src/data/` until the ERP API exists.
 - [x] `anqac-erp` dashboard shell cleanup: ESLint clean (fast-refresh rule disabled only for generated `src/components/ui/**`), unused `@dnd-kit/*` packages removed.
 
+- [x] `anqac-api` core infra (Phase 1 items 1–3):
+  - `src/config/` — validated env (`env.validation.ts`, class-validator) + typed `registerAs` namespaces (`app`, `database`, `storage`, `mail`); `.env.example` added.
+  - `main.ts` — global `ValidationPipe` (whitelist/forbidNonWhitelisted/transform), CORS from `CORS_ORIGINS`, shutdown hooks, port 4000.
+  - `src/prisma/` — `GlobalPrismaService`, `TenantPrismaService` (`lru-cache@11`, `getClient(schema)`, transactional idempotent `provisionTenantSchema(schema)`), `tenant-schema.util.ts` (`sanitizeSlug`, `buildSchemaName`, `assertValidSchemaName`, `buildTenantUrl`), `@Global() PrismaModule`.
+  - Tenant DDL committed at `prisma/tenant/tenant-init.sql` — **regenerate with `npm run prisma:tenant-sql -w apps/anqac-api` whenever `prisma/tenant/schema.prisma` changes.**
+  - `src/storage/` — `StorageProvider` interface, `StorageFolder` enum, `CloudinaryStorageProvider` (only file importing `cloudinary`), `StorageService`, `@Global() StorageModule`.
+  - `src/mail/` — `MailService` (nodemailer; non-fatal SMTP verify on boot), `@Global() MailModule`.
+  - `nest-cli.json` copies `src/generated/**` into `dist/` so built output resolves Prisma clients.
+  - 37 unit tests passing; tenant provisioning smoke-tested against local `anqac_db`.
+
+## Notes for Phase 2
+- Institute creation must reserve `seqNumber` before insert (e.g. `nextval(pg_get_serial_sequence('"anqac_global"."institutes"','seqNumber'))` in the same transaction), since `schemaName` is required + unique, then call `TenantPrismaService.provisionTenantSchema()`.
+- Institute request/approval email templates are still to be written (use `MailService.sendMail`, `adminAlertEmail`).
+
 ## Next Immediate Task
-- [ ] Implement `GlobalPrismaService`, `TenantPrismaService` (with `lru-cache` & auto schema provisioning), and `PrismaModule` inside `apps/anqac-api/src/prisma/`.
+- [ ] Implement Admin Auth (JWT login, Guards, RBAC for `SUPER_ADMIN`, `ADMIN`, `STAFF`) + Super Admin seed script.
