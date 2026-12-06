@@ -1,0 +1,134 @@
+[
+  {
+    "id": "req_0001",
+    "instituteName": "Lakeview College of Management",
+    "contactPerson": "Nadeesha Perera",
+    "email": "info@lcom.example.com",
+    "phone": "+94 77 123 4501",
+    "address": "12 Lake Road, Kandy",
+    "notes": "Interested in diploma programmes for 2027 intake.",
+    "status": "PENDING",
+    "createdAt": "2026-12-04T09:15:00Z"
+  },
+  {
+    "id": "req_0002",
+    "instituteName": "Northgate Academy of Information Technology",
+    "contactPerson": "Ruwan Jayasinghe",
+    "email": "info@naoit.example.com",
+    "phone": "+94 71 234 5602",
+    "address": "45 Galle Road, Colombo 03",
+    "notes": null,
+    "status": "PENDING",
+    "createdAt": "2026-12-03T14:40:00Z"
+  },
+  {
+    "id": "req_0003",
+    "instituteName": "Silverline Institute of Hospitality",
+    "contactPerson": "Amaya Fernando",
+    "email": "info@sioh.example.com",
+    "phone": "+94 76 345 6703",
+    "address": null,
+    "notes": "Runs hotel management certificate courses.",
+    "status": "PENDING",
+    "createdAt": "2026-12-02T11:05:00Z"
+  },
+  {
+    "id": "req_0004",
+    "instituteName": "Harbourside School of Nursing",
+    "contactPerson": "Dilan Wickramasinghe",
+    "email": "info@hson.example.com",
+    "phone": "+94 75 456 7804",
+    "address": "8 Harbour View, Galle",
+    "notes": null,
+    "status": "PENDING",
+    "createdAt": "2026-12-01T08:30:00Z"
+  },
+  {
+    "id": "req_0005",
+    "instituteName": "Greenfield Language Centre",
+    "contactPerson": "Tharushi Silva",
+    "email": "info@glc.example.com",
+    "phone": "+94 70 567 8905",
+    "address": "22 Temple Street, Kurunegala",
+    "notes": "English and IELTS preparation.",
+    "status": "PENDING",
+    "createdAt": "2026-11-29T16:20:00Z"
+  },
+  {
+    "id": "req_0006",
+    "instituteName": "Summit Business School",
+    "contactPerson": "Kasun Rathnayake",
+    "email": "info@sbs.example.com",
+    "phone": "+94 77 678 9006",
+    "address": "101 High Level Road, Nugegoda",
+    "notes": null,
+    "status": "APPROVED",
+    "createdAt": "2026-11-25T10:00:00Z"
+  },
+  {
+    "id": "req_0007",
+    "instituteName": "Bluewater Maritime Academy",
+    "contactPerson": "Sanduni Herath",
+    "email": "info@bma.example.com",
+    "phone": "+94 71 789 0107",
+    "address": "3 Port Access Road, Trincomalee",
+    "notes": "Seafarer training programmes.",
+    "status": "APPROVED",
+    "createdAt": "2026-11-21T13:45:00Z"
+  },
+  {
+    "id": "req_0008",
+    "instituteName": "Crestwood Institute of Design",
+    "contactPerson": "Ishara Gunawardena",
+    "email": "info@ciod.example.com",
+    "phone": "+94 76 890 1208",
+    "address": "56 Flower Road, Colombo 07",
+    "notes": null,
+    "status": "APPROVED",
+    "createdAt": "2026-11-18T09:10:00Z"
+  },
+  {
+    "id": "req_0009",
+    "instituteName": "Pinnacle Accounting Academy",
+    "contactPerson": "Chathura Bandara",
+    "email": "info@paa.example.com",
+    "phone": "+94 75 901 2309",
+    "address": "14 Market Street, Matara",
+    "notes": null,
+    "status": "REJECTED",
+    "createdAt": "2026-11-15T15:30:00Z"
+  },
+  {
+    "id": "req_0010",
+    "instituteName": "Riverside Technical College",
+    "contactPerson": "Hiruni Dissanayake",
+    "email": "info@rtc.example.com",
+    "phone": "+94 70 012 3410",
+    "address": "77 River Road, Ratnapura",
+    "notes": "Automotive and electrical trades.",
+    "status": "APPROVED",
+    "createdAt": "2026-11-12T12:00:00Z"
+  },
+  {
+    "id": "req_0011",
+    "instituteName": "Starlight Beauty & Wellness Institute",
+    "contactPerson": "Malsha Karunaratne",
+    "email": "info@sbwi.example.com",
+    "phone": "+94 77 135 7911",
+    "address": null,
+    "notes": null,
+    "status": "REJECTED",
+    "createdAt": "2026-11-08T10:25:00Z"
+  },
+  {
+    "id": "req_0012",
+    "instituteName": "Oakridge Early Childhood Centre",
+    "contactPerson": "Pradeep Senanayake",
+    "email": "info@oecc.example.com",
+    "phone": "+94 71 246 8012",
+    "address": "9 School Lane, Negombo",
+    "notes": "Montessori teacher training.",
+    "status": "APPROVED",
+    "createdAt": "2026-11-04T08:50:00Z"
+  }
+]
