@@ -19,10 +19,29 @@ Single PostgreSQL database (`anqac_db`) split into two layers:
 - Default implementation: `CloudinaryStorageProvider` (swappable to S3/R2/Local by changing the bound provider).
 - Logical folders: `anqac/institutes/logos`, `anqac/students/photos`, `anqac/payments/slips`, `anqac/documents/pdfs`.
 
-## 4. Fast Public Lookup (`credential_lookups`)
-- Public endpoints (`GET /public/verify/:code` and `GET /public/id-card/:token`) query `anqac_global.credential_lookups` in O(1) to resolve `tenantSchema`, then read details from that tenant schema.
+## 4. HTTP Routing, Authentication & RBAC
+- **Global prefix `/api`:** ERP routes at `/api/erp/*`, public website routes at `/api/public/*`. Set in `src/app.setup.ts` (`configureApp`, shared by `main.ts` and e2e tests).
+- **Secure by default:** `JwtAuthGuard` and `RolesGuard` are registered globally (`APP_GUARD`, in that order). Every route requires `Authorization: Bearer <JWT>` unless decorated `@Public()`.
+- **JWT:** HS256, signed with `JWT_SECRET`, lifetime `JWT_EXPIRES_IN` (default `8h`). Payload `{ sub, email, role }`. The guard re-loads the admin on every request and rejects deleted or `isActive = false` users, so deactivation takes effect immediately.
+- **Passwords:** bcryptjs, cost 12 (`src/auth/password.util.ts`). Login returns one generic 401 for unknown email, wrong password or inactive account.
+- **Roles:** `@Roles(...)` on a handler or controller; no decorator = any authenticated admin.
 
-## 5. PDF Generation & Mail (SMTP)
+  | Area | SUPER_ADMIN | ADMIN | STAFF |
+  |---|---|---|---|
+  | Global settings — read | ✓ | ✓ | ✓ |
+  | Global settings — create/update/delete | ✓ | ✓ | ✗ |
+  | Staff user management (Phase 2) | ✓ | ✗ | ✗ |
+- **Errors:** `PrismaExceptionFilter` (`APP_FILTER`) maps P2025→404, P2002/P2003→409 for both Prisma clients. Business-rule failures return 400 with `message: string[]`, the same shape as `ValidationPipe`.
+
+## 5. Global Settings Rules
+- **Pricing templates:** if `isInstallment`, installments' `monthNumber` must be exactly `1..N` and Σ `amount` must equal `perStudentFee` (Decimal arithmetic). Lump-sum templates (`isInstallment = false`) must have no installments. Currency `USD` | `LKR`.
+- **Grading scales:** each rule `0 ≤ minMark ≤ maxMark ≤ 100`, unique grades, no overlaps, and the rules must **cover every mark 0–100** with no gaps (so every valid mark resolves to a grade). Only one scale may be `isDefault` (enforced transactionally).
+- Templates and scales may be hard-deleted: batches keep locked JSON snapshots (RULES §5).
+
+## 6. Fast Public Lookup (`credential_lookups`)
+- Public endpoints (`GET /api/public/verify/:code` and `GET /api/public/id-card/:token`) query `anqac_global.credential_lookups` in O(1) to resolve `tenantSchema`, then read details from that tenant schema.
+
+## 7. PDF Generation & Mail (SMTP)
 - **PDF Engine:** HTML-to-PDF via **Puppeteer** for Certificates, Transcripts, Verification Letters, Student ID Cards, and Invoices.
 - **Bulk ZIP (`adm-zip`):** Extracts structured ZIP imports (Student Excel + `/photos`) and bundles batch PDFs for bulk ZIP export.
 - **Mail (`nodemailer` / SMTP):** Sends admin alerts on new institute registration requests and confirmation notices on institute approval.

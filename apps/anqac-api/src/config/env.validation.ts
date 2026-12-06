@@ -80,6 +80,16 @@ export class EnvironmentVariables {
   @Min(1)
   TENANT_CLIENT_CACHE_MAX = 50;
 
+  // ── Auth ─────────────────────────────────────────────────
+  @IsString()
+  @MinLength(32, { message: 'JWT_SECRET must be at least 32 characters' })
+  JWT_SECRET: string;
+
+  /** Seconds, or a number with s/m/h/d suffix (e.g. "8h", "30m", "1d"). */
+  @IsString()
+  @Matches(/^\d+[smhd]?$/, { message: 'JWT_EXPIRES_IN must look like 8h, 30m, 1d or seconds' })
+  JWT_EXPIRES_IN = '8h';
+
   // ── HTTP / URLs ──────────────────────────────────────────
   @IsString()
   CORS_ORIGINS = 'http://localhost:3000,http://localhost:5173';

@@ -4,8 +4,8 @@
 - [x] Configure `ConfigModule`, global `ValidationPipe`, and CORS in `anqac-api`.
 - [x] Implement `GlobalPrismaService` and `TenantPrismaService` (`lru-cache` + dynamic schema provisioning).
 - [x] Implement global `StorageModule` (`StorageProvider` interface + `CloudinaryStorageProvider`) and `MailModule` (SMTP).
-- [ ] Implement Admin Auth (JWT login, Guards, RBAC for `SUPER_ADMIN`, `ADMIN`, `STAFF`) + Super Admin seed script.
-- [ ] Build Global Settings CRUD APIs (Pricing Templates & Installments, Global Grading Scales & Rules).
+- [x] Implement Admin Auth (JWT login, Guards, RBAC for `SUPER_ADMIN`, `ADMIN`, `STAFF`) + Super Admin seed script.
+- [x] Build Global Settings CRUD APIs (Pricing Templates & Installments, Global Grading Scales & Rules).
 
 ## Phase 2: ERP Shell, Dashboard, Staff & Institutes (`anqac-api` + `anqac-erp`)
 - [ ] Build ERP layout (Sidebar, Auth guard, Institute context workspace) and Main Dashboard (KPIs & pending requests).
